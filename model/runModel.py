@@ -58,8 +58,9 @@ def insert_emotions_to_db(csv_file_path):
         host=host,
         user=user,
         password=password,
-        database=database
-    )
+        database=database,
+        collation='utf8_general_ci'
+        )
     cursor = connection.cursor()
 
     # Insertion des données
