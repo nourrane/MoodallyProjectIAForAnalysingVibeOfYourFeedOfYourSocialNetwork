@@ -15,5 +15,5 @@ CREATE TABLE f_post(
   contenu VARCHAR(3000) NOT NULL,
   sentiment ENUM('POSITIF', 'NEGATIF', 'NEUTRE') NOT NULL,
   PRIMARY KEY(url, sentiment, dateTime),
-  CONSTRAINT FKurl FOREIGN KEY (url) REFERENCES D_lien(urlLien)
+  CONSTRAINT FKurl FOREIGN KEY (url) REFERENCES d_lien(urlLien)
 );
