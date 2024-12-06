@@ -4,6 +4,8 @@ import numpy as np
 from tensorflow.keras.preprocessing.sequence import pad_sequences
 import mysql.connector
 import pandas as pd
+from dotenv import load_dotenv
+import os
 
 # Fonction pour charger le modèle et le tokenizer sauvegardés
 def load_model_and_tokenizer():
@@ -42,12 +44,21 @@ def insert_emotions_to_db(csv_file_path):
     df = pd.read_csv(csv_file_path)
     #Chargement du modèle et du tokenizer
     model, tokenizer = load_model_and_tokenizer()
+    # Charger les variables d'environnement à partir du fichier .env
+    load_dotenv()
+
+    # Récupérer les informations de connexion à la base de données
+    host = os.getenv('DB_HOST')
+    user = os.getenv('DB_USER')
+    password = os.getenv('DB_PASSWORD')
+    database = os.getenv('DB_NAME')
+
     # Connexion à la base de données
     connection = mysql.connector.connect(
-        host='host.docker.internal',
-        user='root',
-        password='root',
-        database='moodally'
+        host=host,
+        user=user,
+        password=password,
+        database=database
     )
     cursor = connection.cursor()
 
@@ -58,7 +69,6 @@ def insert_emotions_to_db(csv_file_path):
         if cursor.fetchone()[0] == 0:
             # Insert the URL into the d_lien table if it does not exist
             cursor.execute("INSERT INTO d_lien (urlLien) VALUES (%s)", (row['url'],))
-
 
         query = """
         INSERT INTO f_post (url, dateTime ,  utilisateur, contenu, sentiment)
@@ -78,8 +88,9 @@ def insert_emotions_to_db(csv_file_path):
     connection.close()
 
 # Exemple d'utilisation
-csv_file_path = 'File.csv' #TODO: Remplacer par le chemin du fichier CSV, voir avec léo
+csv_file_path = '/var/data/csv/cleaned_data.csv'  # Chemin du fichier CSV dans le volume Docker
 insert_emotions_to_db(csv_file_path)
 
 # docker build -t "moodally1" .   
-#docker run -p 3606:3606 moodally1
+# docker run -p 3606:3606 moodally1
+# docker run -ti --name moodally1 -v cleanedDataVolume:/var/data/csv moodally1
