@@ -2,7 +2,7 @@ import pickle
 import datetime
 import numpy as np
 from tensorflow.keras.preprocessing.sequence import pad_sequences
-import mysql.connector
+import mariadb
 import pandas as pd
 from dotenv import load_dotenv
 import os
@@ -54,12 +54,11 @@ def insert_emotions_to_db(csv_file_path):
     database = os.getenv('DB_NAME')
 
     # Connexion à la base de données
-    connection = mysql.connector.connect(
+    connection = mariadb.connect(
         host=host,
         user=user,
         password=password,
-        database=database,
-        collation='utf8_general_ci'
+        database=database
         )
     cursor = connection.cursor()
 
