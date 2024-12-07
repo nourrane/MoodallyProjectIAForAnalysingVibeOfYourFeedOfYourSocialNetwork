@@ -1,0 +1,17 @@
+stages:
+  - build
+# build image and push to ISIMA's Container Registry
+build:
+  services:
+    - docker:dind
+  variables:
+    REGISTRY: docker.isima.fr
+    IMAGE_NAME: moodally-gru
+  image: docker:latest
+  stage: build
+  before_script:
+    - docker login -u $REGISTRY_USER -p $REGISTRY_PASSWORD $REGISTRY
+  script:
+    - docker build -t $REGISTRY/$IMAGE_NAME:latest -t $REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA .
+    - docker push $REGISTRY/$IMAGE_NAME:latest
+    - docker push $REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA
